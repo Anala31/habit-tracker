@@ -5,6 +5,7 @@ import { syncDays, toggle, resultOf } from "./logic/days.js";
 import { perfectStreak, habitStreak } from "./logic/streaks.js";
 import { advanceQueue, queueOf, queueProgress } from "./logic/queue.js";
 import { renderQueue } from "./ui/queue-screen.js";
+import { renderArchive } from "./ui/archive.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
@@ -40,8 +41,8 @@ async function loadSetting() {
 
 function showScreen() {
   const name = location.hash.slice(1);
-  const screen = ["settings", "queue"].includes(name) ? name : "home";
-  for (const id of ["home", "settings", "queue"]) $("#" + id).hidden = id !== screen;
+  const screen = ["settings", "queue", "archive"].includes(name) ? name : "home";
+  for (const id of ["home", "settings", "queue", "archive"]) $("#" + id).hidden = id !== screen;
 }
 
 let unlocked = []; // habits named in the open congratulations window
@@ -81,6 +82,7 @@ async function draw() {
   setFormData(categories, current.date, { headId: head?.id, best: run?.best ?? 0,
     activeCount: habits.filter((h) => h.status === "active").length });
   renderQueue(queued, count, hasActive);
+  renderArchive(habits, current.date);
   const change = (edit) => inTurn(async () => {
     edit();
     if (isPast) day.result = resultOf(day);
@@ -108,6 +110,7 @@ async function draw() {
     },
     onMinus: (id) => change(() => { day.items[id].count = Math.max(0, day.items[id].count - 1); }),
     count,
+    onSlow: () => change(() => { day.slowDay = !day.slowDay; }),
     goal: head ? "/" + head.queueRequired : "",
     streaks: new Map(habits.map((h) => [h.id, habitStreak(h, days)])),
   });
@@ -136,7 +139,7 @@ export async function start({ database, now } = {}) {
   setupSettings((value) => save("settings", changedStart(setting, value)));
   window.addEventListener("hashchange", showScreen);
   showScreen();
-  for (const name of ["settings", "queue"]) {
+  for (const name of ["settings", "queue", "archive"]) {
     $("#open-" + name).addEventListener("click", () => {
       cameFromHome = true;
       location.hash = name;

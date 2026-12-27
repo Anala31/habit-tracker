@@ -25,6 +25,7 @@ export function askConfirm(text, action, label = "Delete") {
 }
 
 const showDays = () => {
+  $("#slow-title").hidden = $("#slow-title").disabled = !$("#has-slow").checked;
   $("#after").hidden = !$("#queued").checked;
   $("#required").disabled = !$("#queued").checked;
   $("#weekdays").hidden = $("#repeat").value !== "weekly";
@@ -59,6 +60,8 @@ export function openForm(habit = null, toQueue = false) {
   $("#queue-fields").hidden = Boolean(habit) && habit.status !== "queued" && !toQueue;
   $("#queued").checked = toQueue || habit?.status === "queued";
   $("#required").value = habit?.queueRequired ?? 7;
+  $("#has-slow").checked = Boolean(habit?.slowTitle);
+  $("#slow-title").value = habit?.slowTitle ?? "";
   showDays();
   $("#form-dialog").showModal();
 }
@@ -67,6 +70,7 @@ export function openOptions(habit) {
   selected = habit;
   $("#options-heading").textContent = habit.title;
   $("#to-queue").hidden = habit.status !== "active";
+  $("#archive-habit").hidden = habit.status !== "active";
   $("#options-dialog").showModal();
 }
 
@@ -94,7 +98,7 @@ export function setupForms(onChange) {
   afterChange = onChange;
   WEEKDAYS.forEach((name, i) => addBox("weekdays", (i + 1) % 7, name));
   for (let d = 1; d <= 31; d++) addBox("monthdays", d, String(d));
-  for (const id of ["#repeat", "#period", "#times", "#queued"]) $(id).addEventListener("change", showDays);
+  for (const id of ["#repeat", "#period", "#times", "#queued", "#has-slow"]) $(id).addEventListener("change", showDays);
 
   document.querySelectorAll("[data-close]").forEach((button) =>
     button.addEventListener("click", () => button.closest("dialog").close()));
@@ -117,6 +121,7 @@ export function setupForms(onChange) {
     }
     const habit = { ...(selected ?? newHabit(Date.now())), title, repeat, minimum,
       categoryId: $("#category").value || null };
+    habit.slowTitle = $("#has-slow").checked ? $("#slow-title").value.trim() : "";
     const queued = !$("#queue-fields").hidden && $("#queued").checked;
     const required = Number($("#required").value);
     if (queued && queue.activeCount - (selected?.status === "active" ? 1 : 0) < 1) {
@@ -142,6 +147,13 @@ export function setupForms(onChange) {
   $("#to-queue").addEventListener("click", () => {
     $("#options-dialog").close();
     openForm(selected, true);
+  });
+
+  $("#archive-habit").addEventListener("click", () => {
+    $("#options-dialog").close();
+    const habit = selected;
+    askConfirm(`Archive "${habit.title}"? Its history is kept, but its flame restarts if you bring it back.`,
+      () => save("habits", { ...habit, status: "archived" }), "Archive");
   });
 
   $("#edit").addEventListener("click", () => {

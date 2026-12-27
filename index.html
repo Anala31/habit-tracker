@@ -11,7 +11,7 @@
 <body>
   <main class="home" id="home">
     <header class="top">
-      <button class="icon-btn" aria-label="Archive">
+      <button class="icon-btn" id="open-archive" aria-label="Archive">
         <svg viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M9 13h6"/></svg>
       </button>
       <div id="past-header" hidden>
@@ -51,7 +51,7 @@
       <button class="icon-btn" id="open-settings" aria-label="Settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>
       </button>
-      <button class="icon-btn" aria-label="Slow Day" aria-pressed="false">
+      <button class="icon-btn" id="slow" aria-label="Slow Day" aria-pressed="false">
         <svg viewBox="0 0 24 24"><circle cx="10" cy="12" r="6"/><circle cx="10" cy="12" r="2"/><path d="M2 20h15c3 0 3-3 3-10m0 0-2-4m2 4 2-4"/></svg>
       </button>
     </nav>
@@ -72,6 +72,12 @@
     </header>
     <div id="queue-list"></div>
   </main>
+  <main class="home" id="archive" hidden>
+    <header class="title"><h1>Archive</h1>
+      <button class="icon-btn go-home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10"/></svg></button>
+    </header>
+    <div id="archive-list"></div>
+  </main>
   <dialog id="category-dialog">
     <form id="category-form">
       <h2 id="category-heading"></h2>
@@ -85,6 +91,8 @@
       <h2 id="form-heading"></h2>
       <label for="title-input">Title</label>
       <input id="title-input" maxlength="60" required pattern=".*\S.*" autocomplete="off">
+      <label class="switch"><input type="checkbox" id="has-slow"> Add slow day habit</label>
+      <input id="slow-title" maxlength="60" required pattern=".*\S.*" autocomplete="off" aria-label="Slow Day name" placeholder="Slow Day name">
       <label for="category">Category</label>
       <select id="category"></select>
       <label for="repeat">Repeat</label>
@@ -117,6 +125,7 @@
     <h2 id="options-heading"></h2>
     <button id="edit">Edit</button>
     <button id="to-queue">Send to queue</button>
+    <button id="archive-habit">Archive</button>
     <button id="delete" class="danger">Delete</button>
     <button data-close>Cancel</button>
   </dialog>

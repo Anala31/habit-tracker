@@ -44,3 +44,8 @@ dialog .switch input { width: 22px; height: 22px; margin: 0; }
 dialog .switch input[type="number"] { width: 4.5rem; height: auto; padding: 8px; }
 #options-dialog > button[hidden] { display: none; }
 #unlock-names { margin-bottom: 14px; overflow-wrap: anywhere; }
+dialog input[hidden] { display: none; }
+#slow[aria-pressed="true"] { background: var(--soft); border-radius: 50%; }
+#slow:disabled { cursor: default; }
+.habit span.name { margin-right: auto; padding: 10px 6px; }
+.text-btn { min-height: 44px; padding: 0 8px; font-size: .9rem; }

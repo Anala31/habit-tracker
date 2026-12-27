@@ -8,6 +8,8 @@ export const isDone = (item) => item.count >= target(item);
 // Each tap adds one; tapping a finished habit takes one back.
 export const toggle = (item) => { item.count = isDone(item) ? target(item) - 1 : item.count + 1; };
 
+export const nameOn = (habit, day) => (day.slowDay && habit.slowTitle) || habit.title;
+
 export function progressOf(day) {
   const items = Object.values(day.items);
   if (!items.length) return 0;
@@ -50,9 +52,9 @@ export async function syncDays(habits, now, advance) {
   await advance(days.slice(0, -1), current.date); // after a past-day correction
   const active = activeHabits();
   for (const id in current.items) {
-    // A habit sent back to the queue keeps today's check if it was already done.
+    // A queued or archived habit keeps today's check if it was already done.
     const keep = active.some((h) => h.id === id && isScheduled(h, current.date)) ||
-      (habits.some((h) => h.id === id && h.status === "queued") && isDone(current.items[id]));
+      (habits.some((h) => h.id === id && h.status !== "active") && isDone(current.items[id]));
     if (!keep) delete current.items[id];
   }
   await save("days", addMissing(current, active));

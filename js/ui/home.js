@@ -1,5 +1,5 @@
 // Draws the Home screen. textContent is used so typed text is never run as code.
-import { isDone, progressOf } from "../logic/days.js";
+import { isDone, progressOf, nameOn } from "../logic/days.js";
 import { niceDate } from "../logic/dates.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -11,7 +11,7 @@ export function element(tag, className, text) {
   return node;
 }
 
-export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, count, goal, streaks }) {
+export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, count, goal, streaks, onSlow }) {
   const due = habits.filter((h) => day.items[h.id]);
   const done = due.filter((h) => isDone(day.items[h.id]));
   const pending = due.filter((h) => !done.includes(h));
@@ -19,10 +19,10 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
   function row(habit) {
     const line = element("div", "habit");
     const check = element("button", "check");
-    check.setAttribute("aria-label", "Complete " + habit.title);
+    check.setAttribute("aria-label", "Complete " + nameOn(habit, day));
     check.setAttribute("aria-pressed", String(done.includes(habit)));
     check.addEventListener("click", () => onToggle(habit.id));
-    const name = element("button", "name", habit.title);
+    const name = element("button", "name", nameOn(habit, day));
     name.disabled = isPast; // no editing on past days
     name.addEventListener("click", () => onSelect(habit));
     line.append(check, name);
@@ -79,6 +79,11 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
       habits.length ? "Nothing scheduled today." : "No habits yet. Tap + to add one."));
   }
   $("#habit-list").replaceChildren(...content);
+
+  const snail = $("#slow");
+  snail.setAttribute("aria-pressed", String(day.slowDay));
+  snail.disabled = isPast;
+  snail.onclick = onSlow;
 
   $("#progress").value = progressOf(day);
   $("#streak").textContent = count;
