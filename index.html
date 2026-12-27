@@ -45,7 +45,7 @@
     <button class="fab" aria-label="Add habit">+</button>
 
     <nav class="bottom">
-      <button class="icon-btn" aria-label="Queue">
+      <button class="icon-btn" id="open-queue" aria-label="Queue">
         <svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zM4 10h16v4H4zM4 16h16v4H4z"/></svg>
       </button>
       <button class="icon-btn" id="open-settings" aria-label="Settings">
@@ -58,13 +58,19 @@
   </main>
   <main class="home" id="settings" hidden>
     <header class="title"><h1>Settings</h1>
-      <button class="icon-btn" id="go-home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10"/></svg></button>
+      <button class="icon-btn go-home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10"/></svg></button>
     </header>
     <label>Start of day <input type="time" id="day-start" max="12:00"></label>
     <p id="start-note" class="empty"></p>
     <h2>Categories</h2>
     <div id="category-list"></div>
     <button class="icon-btn" id="add-category" aria-label="Add category">+</button>
+  </main>
+  <main class="home" id="queue" hidden>
+    <header class="title"><h1>Queue</h1>
+      <button class="icon-btn go-home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10"/></svg></button>
+    </header>
+    <div id="queue-list"></div>
   </main>
   <dialog id="category-dialog">
     <form id="category-form">
@@ -98,6 +104,10 @@
           <option value="week">times a week</option>
           <option value="month">times a month</option>
         </select>
+      </div>
+      <div id="queue-fields">
+        <label class="switch"><input type="checkbox" id="queued"> Add to queue</label>
+        <label class="switch" id="after">Add after <input type="number" id="required" min="1" step="1" required inputmode="numeric"> perfect days</label>
       </div>
       <p id="form-error" class="danger" role="alert"></p>
       <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Save</button></div>

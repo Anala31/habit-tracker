@@ -31,8 +31,8 @@ const emptyDay = (date) => ({ date, slowDay: false, items: {}, result: null });
 
 // Brings the records up to today and returns them, oldest first.
 // If the clock moved backwards, the newest record stays "today".
-export async function syncDays(habits, now) {
-  const active = habits.filter((h) => h.status === "active");
+export async function syncDays(habits, now, advance) {
+  const activeHabits = () => habits.filter((h) => h.status === "active");
   const days = await getAll("days"); // already sorted by date
   if (!days.length) days.push(emptyDay(now));
 
@@ -40,11 +40,15 @@ export async function syncDays(habits, now) {
     const last = days.at(-1);
     last.result = resultOf(last);
     await save("days", last);
-    days.push(addMissing(emptyDay(addDays(last.date, 1)), active));
+    const next = addDays(last.date, 1);
+    await advance(days, next); // may activate a habit for the new day
+    days.push(addMissing(emptyDay(next), activeHabits()));
   }
 
   // Today is still a draft, so it follows your current habits.
   const current = days.at(-1);
+  await advance(days.slice(0, -1), current.date); // after a past-day correction
+  const active = activeHabits();
   for (const id in current.items) {
     if (!active.some((h) => h.id === id && isScheduled(h, current.date))) delete current.items[id];
   }

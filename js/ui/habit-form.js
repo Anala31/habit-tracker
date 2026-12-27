@@ -8,20 +8,25 @@ let afterChange;
 let categories = [];
 let date; // today's logical date
 let onConfirm;
+let queue = {};
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function setFormData(list, today) {
+export function setFormData(list, today, queueInfo) {
+  queue = queueInfo;
   categories = list;
   date = today;
 }
 
-export function confirmDelete(text, action) {
+export function askConfirm(text, action, label = "Delete") {
+  $("#confirm-delete").textContent = label;
   onConfirm = action;
   $("#confirm-text").textContent = text;
   $("#confirm-dialog").showModal();
 }
 
 const showDays = () => {
+  $("#after").hidden = !$("#queued").checked;
+  $("#required").disabled = !$("#queued").checked;
   $("#weekdays").hidden = $("#repeat").value !== "weekly";
   $("#monthdays").hidden = $("#repeat").value !== "monthly";
   $("#form-error").textContent = "";
@@ -51,6 +56,9 @@ export function openForm(habit = null) {
   }
   $("#times").value = habit?.minimum.times ?? 1;
   $("#period").value = habit?.minimum.period ?? "day";
+  $("#queue-fields").hidden = Boolean(habit) && habit.status !== "queued";
+  $("#queued").checked = habit?.status === "queued";
+  $("#required").value = habit?.queueRequired ?? 7;
   showDays();
   $("#form-dialog").showModal();
 }
@@ -85,7 +93,7 @@ export function setupForms(onChange) {
   afterChange = onChange;
   WEEKDAYS.forEach((name, i) => addBox("weekdays", (i + 1) % 7, name));
   for (let d = 1; d <= 31; d++) addBox("monthdays", d, String(d));
-  for (const id of ["#repeat", "#period", "#times"]) $(id).addEventListener("change", showDays);
+  for (const id of ["#repeat", "#period", "#times", "#queued"]) $(id).addEventListener("change", showDays);
 
   document.querySelectorAll("[data-close]").forEach((button) =>
     button.addEventListener("click", () => button.closest("dialog").close()));
@@ -108,6 +116,20 @@ export function setupForms(onChange) {
     }
     const habit = { ...(selected ?? newHabit(Date.now())), title, repeat, minimum,
       categoryId: $("#category").value || null };
+    const queued = !$("#queue-fields").hidden && $("#queued").checked;
+    const required = Number($("#required").value);
+    if (queued && !queue.hasActive) {
+      $("#form-error").textContent = "Add an active habit first, or the queue can never advance.";
+      return;
+    }
+    if (queued && selected && selected.id === queue.headId && required <= queue.best) {
+      $("#form-error").textContent = `Use at least ${queue.best + 1}: you already reached ${queue.best}.`;
+      return;
+    }
+    if (queued) Object.assign(habit, { status: "queued", queueRequired: required });
+    else if (selected?.status === "queued") {
+      Object.assign(habit, { status: "active", activeSince: date, order: Date.now() });
+    }
     $("#form-dialog").close(); // closing first prevents saving twice
     await attempt(() => save("habits", habit));
   });
@@ -120,7 +142,7 @@ export function setupForms(onChange) {
   $("#delete").addEventListener("click", () => {
     $("#options-dialog").close();
     const { id, title } = selected;
-    confirmDelete(`Delete "${title}" permanently?`, () => remove("habits", id));
+    askConfirm(`Delete "${title}" permanently?`, () => remove("habits", id));
   });
 
   $("#confirm-delete").addEventListener("click", async () => {

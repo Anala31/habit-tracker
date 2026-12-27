@@ -35,3 +35,10 @@ dialog .minimum input { width: 5rem; }
 .check.count span { width: 34px; height: 34px; border: 2px solid var(--text); border-radius: 50%; display: grid; place-items: center; font-size: .75rem; }
 .check.count[aria-pressed="true"] span { background: var(--soft); }
 .minus { margin-left: auto; width: 44px; height: 44px; font-size: 1.4rem; color: var(--muted); }
+.info { margin-left: auto; color: var(--muted); font-size: .85rem; text-align: right; }
+.info + .minus { margin-left: 8px; }
+.minus:disabled { opacity: .25; }
+.switch { display: flex; gap: 8px; align-items: center; min-height: 44px; margin-bottom: 8px; }
+.switch[hidden] { display: none; }
+dialog .switch input { width: 22px; height: 22px; margin: 0; }
+dialog .switch input[type="number"] { width: 4.5rem; height: auto; padding: 8px; }

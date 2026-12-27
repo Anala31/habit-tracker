@@ -2,7 +2,7 @@
 import { save, remove } from "../data/db.js";
 import { isPending } from "../logic/dates.js";
 import { element } from "./home.js";
-import { attempt, confirmDelete } from "./habit-form.js";
+import { attempt, askConfirm } from "./habit-form.js";
 
 const $ = (selector) => document.querySelector(selector);
 let selected = null;
@@ -49,7 +49,7 @@ export function setupSettings(onStartChange) {
   $("#category-delete").addEventListener("click", () => {
     $("#category-dialog").close();
     const { id, name } = selected;
-    confirmDelete(`Delete "${name}"? Its habits become uncategorized.`, async () => {
+    askConfirm(`Delete "${name}"? Its habits become uncategorized.`, async () => {
       for (const habit of data.habits.filter((h) => h.categoryId === id)) {
         await save("habits", { ...habit, categoryId: null });
       }

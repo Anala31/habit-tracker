@@ -3,8 +3,10 @@ import { openDatabase, getAll, save } from "./data/db.js";
 import { setClock, addDays, currentDate, changedStart, DAY_START } from "./logic/dates.js";
 import { syncDays, toggle, resultOf } from "./logic/days.js";
 import { perfectStreak, habitStreak } from "./logic/streaks.js";
+import { advanceQueue, queueOf, queueProgress } from "./logic/queue.js";
+import { renderQueue } from "./ui/queue-screen.js";
 import { renderHome } from "./ui/home.js";
-import { setupForms, openForm, openOptions, setFormData } from "./ui/habit-form.js";
+import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -37,9 +39,9 @@ async function loadSetting() {
 }
 
 function showScreen() {
-  const settings = location.hash === "#settings";
-  $("#home").hidden = settings;
-  $("#settings").hidden = !settings;
+  const name = location.hash.slice(1);
+  const screen = ["settings", "queue"].includes(name) ? name : "home";
+  for (const id of ["home", "settings", "queue"]) $("#" + id).hidden = id !== screen;
 }
 
 async function draw() {
@@ -48,14 +50,26 @@ async function draw() {
   const habits = await getAll("habits");
   habits.sort((a, b) => a.order - b.order);
   lastClock = currentDate(setting);
-  const days = await syncDays(habits, lastClock);
+  const state = (await getAll("settings")).find((s) => s.key === "queue") ??
+    { key: "queue", headId: null, countingFrom: null };
+  const days = await syncDays(habits, lastClock,
+    (finished, date) => advanceQueue(habits, state, finished, date));
+  habits.sort((a, b) => a.order - b.order); // an activated habit moves to the end
   const current = days.at(-1);
   const day = days.find((d) => d.date === viewing) ?? current;
   const isPast = day !== current;
   if (!isPast) viewing = null;
   shown = day.date;
 
-  setFormData(categories, current.date);
+  const queued = queueOf(habits);
+  const head = queued[0];
+  const hasActive = habits.some((h) => h.status === "active");
+  const run = head ? queueProgress(days.slice(0, -1), state.countingFrom) : null;
+  const count = head
+    ? Math.min(run.current + (resultOf(current) === "perfect" ? 1 : 0), head.queueRequired)
+    : perfectStreak(days);
+  setFormData(categories, current.date, { headId: head?.id, best: run?.best ?? 0, hasActive });
+  renderQueue(queued, count, hasActive);
   const change = (edit) => inTurn(async () => {
     edit();
     if (isPast) day.result = resultOf(day);
@@ -71,9 +85,19 @@ async function draw() {
     }),
     isFirst: day.date === days[0].date,
     onSelect: openOptions,
-    onToggle: (id) => change(() => toggle(day.items[id])),
+    onToggle: (id) => {
+      const edit = () => change(() => toggle(day.items[id]));
+      if (!isPast || !head) return edit();
+      // Ask first if correcting this past day would activate the next habit.
+      const trial = structuredClone(day);
+      toggle(trial.items[id]);
+      const finished = days.slice(0, -1).map((d) => (d === day ? trial : d));
+      if (queueProgress(finished, state.countingFrom).best < head.queueRequired) return edit();
+      askConfirm(`This will activate "${head.title}". Continue?`, edit, "Continue");
+    },
     onMinus: (id) => change(() => { day.items[id].count = Math.max(0, day.items[id].count - 1); }),
-    perfect: perfectStreak(days),
+    count,
+    goal: head ? "/" + head.queueRequired : "",
     streaks: new Map(habits.map((h) => [h.id, habitStreak(h, days)])),
   });
 }
@@ -92,14 +116,16 @@ export async function start({ database, now } = {}) {
   setupSettings((value) => save("settings", changedStart(setting, value)));
   window.addEventListener("hashchange", showScreen);
   showScreen();
-  $("#open-settings").addEventListener("click", () => {
-    cameFromHome = true;
-    location.hash = "settings";
-  });
-  $("#go-home").addEventListener("click", () => {
+  for (const name of ["settings", "queue"]) {
+    $("#open-" + name).addEventListener("click", () => {
+      cameFromHome = true;
+      location.hash = name;
+    });
+  }
+  document.querySelectorAll(".go-home").forEach((button) => button.addEventListener("click", () => {
     if (cameFromHome) history.back();
     else location.replace("#");
-  });
+  }));
   $(".fab").addEventListener("click", () => openForm());
   $("#prev").addEventListener("click", () => go(addDays(shown, -1)));
   $("#next").addEventListener("click", () => go(addDays(shown, 1)));

@@ -11,7 +11,7 @@ export function element(tag, className, text) {
   return node;
 }
 
-export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, perfect, streaks }) {
+export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, count, goal, streaks }) {
   const due = habits.filter((h) => day.items[h.id]);
   const done = due.filter((h) => isDone(day.items[h.id]));
   const pending = due.filter((h) => !done.includes(h));
@@ -34,11 +34,11 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
       flame.append(streak + ({ week: "w", month: "m" }[habit.minimum.period] ?? ""));
       line.append(flame);
     }
-    const { count, times, period } = day.items[habit.id];
+    const { count: doneCount, times, period } = day.items[habit.id];
     if (period === "day" && times > 1) {
       check.classList.add("count");
-      check.append(element("span", "", `${count}/${times}`));
-      if (count > 0) {
+      check.append(element("span", "", `${doneCount}/${times}`));
+      if (doneCount > 0) {
         const minus = element("button", "minus", "−");
         minus.setAttribute("aria-label", "Undo one " + habit.title);
         minus.addEventListener("click", () => onMinus(habit.id));
@@ -81,7 +81,8 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
   $("#habit-list").replaceChildren(...content);
 
   $("#progress").value = progressOf(day);
-  $("#streak").textContent = perfect;
+  $("#streak").textContent = count;
+  $("#goal").textContent = goal;
   $("#counter").hidden = isPast;
   $("#past-header").hidden = !isPast;
   $("#past-date").textContent = niceDate(day.date);
