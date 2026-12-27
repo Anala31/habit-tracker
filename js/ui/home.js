@@ -11,7 +11,7 @@ export function element(tag, className, text) {
   return node;
 }
 
-export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onSelect, onCollapse }) {
+export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, perfect, streaks }) {
   const due = habits.filter((h) => day.items[h.id]);
   const done = due.filter((h) => isDone(day.items[h.id]));
   const pending = due.filter((h) => !done.includes(h));
@@ -26,6 +26,25 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
     name.disabled = isPast; // no editing on past days
     name.addEventListener("click", () => onSelect(habit));
     line.append(check, name);
+
+    const streak = streaks.get(habit.id);
+    if (!isPast && streak > 0) {
+      const flame = element("span", "streak");
+      flame.innerHTML = '<svg class="flame" viewBox="0 0 24 24"><path d="M13 2c1 5 7 7 7 13a8 7 0 0 1-16 0c0-3 1-5 3-6 0 2 1 3 2 3 0-4 1-7 4-10z"/></svg>';
+      flame.append(streak + ({ week: "w", month: "m" }[habit.minimum.period] ?? ""));
+      line.append(flame);
+    }
+    const { count, times, period } = day.items[habit.id];
+    if (period === "day" && times > 1) {
+      check.classList.add("count");
+      check.append(element("span", "", `${count}/${times}`));
+      if (count > 0) {
+        const minus = element("button", "minus", "−");
+        minus.setAttribute("aria-label", "Undo one " + habit.title);
+        minus.addEventListener("click", () => onMinus(habit.id));
+        line.append(minus);
+      }
+    }
     return line;
   }
 
@@ -62,6 +81,7 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
   $("#habit-list").replaceChildren(...content);
 
   $("#progress").value = progressOf(day);
+  $("#streak").textContent = perfect;
   $("#counter").hidden = isPast;
   $("#past-header").hidden = !isPast;
   $("#past-date").textContent = niceDate(day.date);

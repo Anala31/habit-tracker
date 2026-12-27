@@ -29,3 +29,9 @@ dialog select { display: block; width: 100%; margin: 4px 0 16px; }
 dialog .days input { width: 20px; height: 20px; margin: 0; }
 .title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .category { display: block; min-height: 48px; padding: 0 12px; }
+.minimum { display: flex; gap: 8px; align-items: flex-start; }
+dialog .minimum input { width: 5rem; }
+.check.count::before { display: none; }
+.check.count span { width: 34px; height: 34px; border: 2px solid var(--text); border-radius: 50%; display: grid; place-items: center; font-size: .75rem; }
+.check.count[aria-pressed="true"] span { background: var(--soft); }
+.minus { margin-left: auto; width: 44px; height: 44px; font-size: 1.4rem; color: var(--muted); }

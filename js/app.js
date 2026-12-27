@@ -2,6 +2,7 @@
 import { openDatabase, getAll, save } from "./data/db.js";
 import { setClock, addDays, currentDate, changedStart, DAY_START } from "./logic/dates.js";
 import { syncDays, toggle, resultOf } from "./logic/days.js";
+import { perfectStreak, habitStreak } from "./logic/streaks.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
@@ -55,6 +56,12 @@ async function draw() {
   shown = day.date;
 
   setFormData(categories, current.date);
+  const change = (edit) => inTurn(async () => {
+    edit();
+    if (isPast) day.result = resultOf(day);
+    await save("days", day);
+    await draw();
+  });
   renderSettings(setting, categories, habits);
   renderHome({
     habits, categories, day, isPast,
@@ -64,12 +71,10 @@ async function draw() {
     }),
     isFirst: day.date === days[0].date,
     onSelect: openOptions,
-    onToggle: (id) => inTurn(async () => {
-      toggle(day.items[id]);
-      if (isPast) day.result = resultOf(day);
-      await save("days", day);
-      await draw();
-    }),
+    onToggle: (id) => change(() => toggle(day.items[id])),
+    onMinus: (id) => change(() => { day.items[id].count = Math.max(0, day.items[id].count - 1); }),
+    perfect: perfectStreak(days),
+    streaks: new Map(habits.map((h) => [h.id, habitStreak(h, days)])),
   });
 }
 

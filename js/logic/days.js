@@ -5,7 +5,8 @@ import { isScheduled } from "./schedule.js";
 
 const target = (item) => (item.period === "day" ? item.times : 1);
 export const isDone = (item) => item.count >= target(item);
-export const toggle = (item) => { item.count = isDone(item) ? 0 : target(item); };
+// Each tap adds one; tapping a finished habit takes one back.
+export const toggle = (item) => { item.count = isDone(item) ? target(item) - 1 : item.count + 1; };
 
 export function progressOf(day) {
   const items = Object.values(day.items);
@@ -21,7 +22,7 @@ export function resultOf(day) {
 
 function addMissing(day, habits) {
   for (const h of habits.filter((h) => isScheduled(h, day.date))) {
-    day.items[h.id] ??= { count: 0, times: h.minimum.times, period: h.minimum.period };
+    day.items[h.id] = { count: day.items[h.id]?.count ?? 0, times: h.minimum.times, period: h.minimum.period };
   }
   return day;
 }

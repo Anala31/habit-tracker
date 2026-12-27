@@ -21,7 +21,7 @@ export function renderSettings(setting, categories, habits) {
   $("#day-start").value = setting.next ?? setting.value;
   $("#start-note").textContent = isPending(setting) ? "Applies after the current day ends." : "";
   $("#category-list").replaceChildren(...categories.map((category) => {
-    const button = element("button", "category", category.name + "  ✎");
+    const button = element("button", "category", category.name);
     button.addEventListener("click", () => openCategory(category));
     return button;
   }));

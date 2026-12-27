@@ -12,3 +12,12 @@ export function isScheduled(habit, date) {
   }
   return true;
 }
+
+// The largest target the Repeat setting can ever satisfy.
+export function maxTimes({ type, weekdays, monthDays }, period) {
+  if (period === "day") return 20;
+  if (type === "monthly") return Math.min(monthDays.length, period === "week" ? 7 : 31);
+  const perWeek = type === "daily" ? 7 : type === "weekdays" ? 5 : weekdays.length;
+  if (period === "week") return perWeek;
+  return type === "daily" ? 31 : type === "weekdays" ? 23 : perWeek * 5;
+}

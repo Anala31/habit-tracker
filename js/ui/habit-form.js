@@ -1,5 +1,6 @@
 // The add, edit and delete windows.
 import { save, remove } from "../data/db.js";
+import { maxTimes } from "../logic/schedule.js";
 
 const $ = (selector) => document.querySelector(selector);
 let selected = null; // the habit being changed, or null when adding
@@ -48,6 +49,8 @@ export function openForm(habit = null) {
       box.checked = Boolean(habit?.repeat[key].includes(Number(box.value)));
     });
   }
+  $("#times").value = habit?.minimum.times ?? 1;
+  $("#period").value = habit?.minimum.period ?? "day";
   showDays();
   $("#form-dialog").showModal();
 }
@@ -82,7 +85,7 @@ export function setupForms(onChange) {
   afterChange = onChange;
   WEEKDAYS.forEach((name, i) => addBox("weekdays", (i + 1) % 7, name));
   for (let d = 1; d <= 31; d++) addBox("monthdays", d, String(d));
-  $("#repeat").addEventListener("change", showDays);
+  for (const id of ["#repeat", "#period", "#times"]) $(id).addEventListener("change", showDays);
 
   document.querySelectorAll("[data-close]").forEach((button) =>
     button.addEventListener("click", () => button.closest("dialog").close()));
@@ -97,7 +100,13 @@ export function setupForms(onChange) {
       $("#form-error").textContent = "Choose at least one day.";
       return;
     }
-    const habit = { ...(selected ?? newHabit(Date.now())), title, repeat,
+    const minimum = { times: Number($("#times").value), period: $("#period").value };
+    const max = maxTimes(repeat, minimum.period);
+    if (minimum.times > max) {
+      $("#form-error").textContent = `With this Repeat setting, the most is ${max} per ${minimum.period}.`;
+      return;
+    }
+    const habit = { ...(selected ?? newHabit(Date.now())), title, repeat, minimum,
       categoryId: $("#category").value || null };
     $("#form-dialog").close(); // closing first prevents saving twice
     await attempt(() => save("habits", habit));

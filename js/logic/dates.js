@@ -42,3 +42,14 @@ export const changedStart = (s, next) => ({
   next,
   changedOn: currentDate(s),
 });
+
+// Weeks start on Monday.
+export const periodStart = (text, period) => period === "week"
+  ? addDays(text, -((toDate(text).getDay() + 6) % 7))
+  : text.slice(0, 8) + "01";
+
+export function periodDates(start, period) {
+  const dates = [];
+  for (let d = start; periodStart(d, period) === start; d = addDays(d, 1)) dates.push(d);
+  return dates;
+}

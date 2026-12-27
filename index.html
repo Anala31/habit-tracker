@@ -90,6 +90,15 @@
       </select>
       <div id="weekdays" class="days"></div>
       <div id="monthdays" class="days"></div>
+      <label for="times">Minimum to keep the streak</label>
+      <div class="minimum">
+        <input id="times" type="number" min="1" step="1" required inputmode="numeric">
+        <select id="period" aria-label="Period">
+          <option value="day">times a day</option>
+          <option value="week">times a week</option>
+          <option value="month">times a month</option>
+        </select>
+      </div>
       <p id="form-error" class="danger" role="alert"></p>
       <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Save</button></div>
     </form>
