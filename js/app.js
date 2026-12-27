@@ -8,6 +8,7 @@ import { renderQueue } from "./ui/queue-screen.js";
 import { renderArchive } from "./ui/archive.js";
 import { moveItem } from "./logic/order.js";
 import { renderStats, scrollToToday } from "./ui/stats.js";
+import { setupBackup, renderDateWarning } from "./ui/backup-screen.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
@@ -86,6 +87,7 @@ async function draw() {
     activeCount: habits.filter((h) => h.status === "active").length });
   renderQueue(queued, count, hasActive);
   renderArchive(habits, current.date);
+  renderDateWarning(days, lastClock);
   // Every habit gets a color once and keeps it.
   const colors = ["#3cb054", "#f5820f", "#2383e2", "#b44ee0", "#e8b90a", "#13a3b5", "#e5548a", "#8a7a3d"];
   for (const habit of habits.filter((h) => !h.color)) {
@@ -147,6 +149,7 @@ export async function start({ database, now } = {}) {
   if (now) setClock(now);
   await openDatabase(database);
   setupForms(refresh);
+  setupBackup();
   // Once closed, the message is not shown again.
   $("#unlock-dialog").addEventListener("close", () => inTurn(async () => {
     for (const habit of unlocked) {

@@ -30,3 +30,24 @@ function run(store, mode, action) {
 export const getAll = (store) => run(store, "readonly", (s) => s.getAll());
 export const save = (store, record) => run(store, "readwrite", (s) => s.put(record));
 export const remove = (store, id) => run(store, "readwrite", (s) => s.delete(id));
+
+export const STORES = ["habits", "categories", "days", "settings"];
+
+// Replaces everything in one step: either all of it is saved or nothing changes.
+export function replaceAll(data) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORES, "readwrite");
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+    try {
+      for (const name of STORES) {
+        const store = transaction.objectStore(name);
+        store.clear();
+        (data[name] ?? []).forEach((record) => store.put(record));
+      }
+    } catch (error) {
+      transaction.abort();
+      reject(error);
+    }
+  });
+}

@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Habit Tracker</title>
-  <link rel="stylesheet" href="css/base.css?v=9b">
-  <link rel="stylesheet" href="css/components.css?v=9b">
-  <link rel="stylesheet" href="css/screens.css?v=9b">
+  <link rel="stylesheet" href="css/base.css?v=10">
+  <link rel="stylesheet" href="css/components.css?v=10">
+  <link rel="stylesheet" href="css/screens.css?v=10">
 </head>
 <body>
   <main class="home" id="home">
+    <div id="date-warning" hidden>
+      <p id="date-warning-text"></p>
+      <button id="fix-date" class="primary">Use phone’s date</button>
+    </div>
     <header class="top">
       <button class="icon-btn" id="open-archive" aria-label="Archive">
         <svg viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9M9 13h6"/></svg>
@@ -66,6 +70,11 @@
     <small>Hold and drag to reorder</small>
     <div id="category-list"></div>
     <button class="icon-btn" id="add-category" aria-label="Add category">+</button>
+    <h2>Backup</h2>
+    <button class="category" id="export">Export backup</button>
+    <button class="category" id="import">Import backup</button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+    <button class="category danger" id="erase">Erase all data</button>
   </main>
   <main class="home" id="queue" hidden>
     <header class="title"><h1>Queue</h1>
