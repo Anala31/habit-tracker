@@ -1,6 +1,7 @@
 // Draws the Home screen. textContent is used so typed text is never run as code.
 import { isDone, progressOf, nameOn } from "../logic/days.js";
 import { niceDate } from "../logic/dates.js";
+import { makeSortable } from "./drag.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -11,13 +12,14 @@ export function element(tag, className, text) {
   return node;
 }
 
-export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, count, goal, streaks, onSlow }) {
+export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, count, goal, streaks, onSlow, onMove }) {
   const due = habits.filter((h) => day.items[h.id]);
   const done = due.filter((h) => isDone(day.items[h.id]));
   const pending = due.filter((h) => !done.includes(h));
 
   function row(habit) {
     const line = element("div", "habit");
+    line.dataset.id = habit.id;
     const check = element("button", "check");
     check.setAttribute("aria-label", "Complete " + nameOn(habit, day));
     check.setAttribute("aria-pressed", String(done.includes(habit)));
@@ -55,19 +57,31 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
     return details;
   }
 
-  const content = [];
-  for (const category of categories) {
-    const list = pending.filter((h) => h.categoryId === category.id);
-    if (!list.length) continue;
-    const details = section(category.name, list, !category.collapsed);
-    details.firstChild.addEventListener("click", () => onCollapse(category, details.open));
-    content.push(details);
+  // While dragging, open every category so it can receive the habit.
+  const openAll = () => {
+    document.body.classList.add("dragging");
+    document.querySelectorAll("#habit-list details:not(.completed)").forEach((d) => { d.open = true; });
+  };
+
+  // One drop zone per category. Empty ones only show while dragging.
+  function group(category, list) {
+    const box = element("div", "list");
+    box.dataset.category = category?.id ?? "";
+    box.append(...list.map(row));
+    if (!isPast) {
+      makeSortable(box, (id, prevId, nextId, to) => onMove(id, prevId, nextId, to.dataset.category || null),
+        { group: "habits", onStart: openAll });
+    }
+    if (!category && !categories.length) return box;
+    const details = section(category?.name ?? "Uncategorized", [], !category?.collapsed);
+    details.append(box);
+    if (!list.length) details.classList.add("no-habits");
+    if (category) details.firstChild.addEventListener("click", () => onCollapse(category, details.open));
+    return details;
   }
-  const loose = pending.filter((h) => !categories.some((c) => c.id === h.categoryId));
-  if (loose.length) {
-    content.push(content.length ? section("Uncategorized", loose, true) : element("div"));
-    if (content.at(-1).tagName === "DIV") content.at(-1).append(...loose.map(row));
-  }
+
+  const content = categories.map((c) => group(c, pending.filter((h) => h.categoryId === c.id)));
+  content.push(group(null, pending.filter((h) => !categories.some((c) => c.id === h.categoryId))));
   if (done.length) {
     const completed = section("Completed", done, Boolean($(".completed")?.open));
     completed.className = "completed";

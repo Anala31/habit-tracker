@@ -49,3 +49,9 @@ dialog input[hidden] { display: none; }
 #slow:disabled { cursor: default; }
 .habit span.name { margin-right: auto; padding: 10px 6px; }
 .text-btn { min-height: 44px; padding: 0 8px; font-size: .9rem; }
+.habit, .category { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sortable-ghost { opacity: .3; }
+.sortable-fallback { background: var(--bg); }
+.no-habits { display: none; }
+body.dragging .no-habits { display: block; }
+body.dragging .list { min-height: 44px; }

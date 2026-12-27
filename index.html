@@ -63,6 +63,7 @@
     <label>Start of day <input type="time" id="day-start" max="12:00"></label>
     <p id="start-note" class="empty"></p>
     <h2>Categories</h2>
+    <small>Hold and drag to reorder</small>
     <div id="category-list"></div>
     <button class="icon-btn" id="add-category" aria-label="Add category">+</button>
   </main>
@@ -138,6 +139,7 @@
     <h2 id="confirm-text"></h2>
     <div class="actions"><button data-close>Cancel</button><button id="confirm-delete" class="danger">Delete</button></div>
   </dialog>
+  <script src="js/vendor/Sortable.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

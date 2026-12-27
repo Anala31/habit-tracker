@@ -6,6 +6,7 @@ import { perfectStreak, habitStreak } from "./logic/streaks.js";
 import { advanceQueue, queueOf, queueProgress } from "./logic/queue.js";
 import { renderQueue } from "./ui/queue-screen.js";
 import { renderArchive } from "./ui/archive.js";
+import { moveItem } from "./logic/order.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
@@ -110,6 +111,12 @@ async function draw() {
     },
     onMinus: (id) => change(() => { day.items[id].count = Math.max(0, day.items[id].count - 1); }),
     count,
+    onMove: (id, prevId, nextId, categoryId) => inTurn(async () => {
+      for (const habit of moveItem(habits, id, prevId, nextId)) {
+        await save("habits", habit.id === id ? { ...habit, categoryId } : habit);
+      }
+      await draw();
+    }),
     onSlow: () => change(() => { day.slowDay = !day.slowDay; }),
     goal: head ? "/" + head.queueRequired : "",
     streaks: new Map(habits.map((h) => [h.id, habitStreak(h, days)])),

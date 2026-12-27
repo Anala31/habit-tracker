@@ -2,6 +2,8 @@
 import { save, remove } from "../data/db.js";
 import { isPending } from "../logic/dates.js";
 import { element } from "./home.js";
+import { moveItem } from "../logic/order.js";
+import { makeSortable } from "./drag.js";
 import { attempt, askConfirm } from "./habit-form.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -22,8 +24,12 @@ export function renderSettings(setting, categories, habits) {
   $("#start-note").textContent = isPending(setting) ? "Applies after the current day ends." : "";
   $("#category-list").replaceChildren(...categories.map((category) => {
     const button = element("button", "category", category.name);
+    button.dataset.id = category.id;
     button.addEventListener("click", () => openCategory(category));
     return button;
+  }));
+  makeSortable($("#category-list"), (id, prevId, nextId) => attempt(async () => {
+    for (const category of moveItem(categories, id, prevId, nextId)) await save("categories", category);
   }));
 }
 
