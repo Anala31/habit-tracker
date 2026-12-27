@@ -1,21 +1,49 @@
-/* Local font: see fonts/README.txt. The phone's own font is used if it is missing. */
-@font-face {
-  font-family: "Nunito";
-  src: url("../fonts/Nunito-VariableFont_wght.ttf");
-  font-weight: 200 1000;
-  font-display: swap;
-}
 :root {
-  --bg: #fff;
-  --text: #3d3a39;
-  --muted: #8d8784;
-  --line: #d6d1ce;
-  --accent: #e8736f;
-  --flame: #f29b38;
-  --soft: #f6e9e4;
-  color-scheme: light;
+  --bg: #181615;
+  --surface-dim: #141211;
+  --surface-low: #1F1D1B;
+  --surface: #24211F;
+  --surface-high: #2C2926;
+  --surface-highest: #36322F;
+  --text: #EDEAE6;
+  --muted: #A8A29C;
+  --outline: #78726C;
+  --line: #332F2C;
+  --accent: #D97757;
+  --on-accent: #1C0D08;
+  --soft: #38211A;
+  --on-soft: #F5C0AE;
+  --success: #5CB886;
+  --success-bg: #1D3226;
+  --flame: #E59A54;
+  --danger: #E57368;
+  --danger-bg: #3B1D1B;
+  color-scheme: dark;
 }
+
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 1.05rem/1.4 "Nunito", system-ui, sans-serif; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 0.9375rem/1.5 "Commissioner", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, .counter strong {
+  font-family: "Afacad Flux", "Commissioner", system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -9,7 +9,9 @@ export function renderArchive(habits, date) {
     const restore = element("button", "text-btn", "Unarchive");
     restore.addEventListener("click", () => attempt(() => save("habits",
       { ...habit, status: "active", activeSince: date, order: Date.now() })));
-    const erase = element("button", "text-btn danger", "Delete");
+    const erase = element("button", "icon-btn danger");
+      erase.ariaLabel = `Delete ${habit.title}`;
+      erase.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>`;
     erase.addEventListener("click", () => askConfirm(
       `Delete "${habit.title}" permanently?`, () => remove("habits", habit.id)));
     row.append(element("span", "name", habit.title), restore, erase);
