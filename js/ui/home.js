@@ -12,6 +12,13 @@ export function element(tag, className, text) {
   return node;
 }
 
+export function flameBadge(habit, streak) {
+  const flame = element("span", "streak");
+  flame.innerHTML = '<svg class="flame" viewBox="0 0 24 24"><path d="M13 2c1 5 7 7 7 13a8 7 0 0 1-16 0c0-3 1-5 3-6 0 2 1 3 2 3 0-4 1-7 4-10z"/></svg>';
+  flame.append(streak + ({ week: "w", month: "m" }[habit.minimum.period] ?? ""));
+  return flame;
+}
+
 export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onMinus, onSelect, onCollapse, count, goal, streaks, onSlow, onMove }) {
   const due = habits.filter((h) => day.items[h.id]);
   const done = due.filter((h) => isDone(day.items[h.id]));
@@ -31,10 +38,7 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
 
     const streak = streaks.get(habit.id);
     if (!isPast && streak > 0) {
-      const flame = element("span", "streak");
-      flame.innerHTML = '<svg class="flame" viewBox="0 0 24 24"><path d="M13 2c1 5 7 7 7 13a8 7 0 0 1-16 0c0-3 1-5 3-6 0 2 1 3 2 3 0-4 1-7 4-10z"/></svg>';
-      flame.append(streak + ({ week: "w", month: "m" }[habit.minimum.period] ?? ""));
-      line.append(flame);
+      line.append(flameBadge(habit, streak));
     }
     const { count: doneCount, times, period } = day.items[habit.id];
     if (period === "day" && times > 1) {

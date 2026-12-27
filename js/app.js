@@ -7,6 +7,7 @@ import { advanceQueue, queueOf, queueProgress } from "./logic/queue.js";
 import { renderQueue } from "./ui/queue-screen.js";
 import { renderArchive } from "./ui/archive.js";
 import { moveItem } from "./logic/order.js";
+import { renderStats, scrollToToday } from "./ui/stats.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
@@ -42,8 +43,9 @@ async function loadSetting() {
 
 function showScreen() {
   const name = location.hash.slice(1);
-  const screen = ["settings", "queue", "archive"].includes(name) ? name : "home";
-  for (const id of ["home", "settings", "queue", "archive"]) $("#" + id).hidden = id !== screen;
+  const screen = ["settings", "queue", "archive", "stats"].includes(name) ? name : "home";
+  for (const id of ["home", "settings", "queue", "archive", "stats"]) $("#" + id).hidden = id !== screen;
+  scrollToToday();
 }
 
 let unlocked = []; // habits named in the open congratulations window
@@ -84,6 +86,16 @@ async function draw() {
     activeCount: habits.filter((h) => h.status === "active").length });
   renderQueue(queued, count, hasActive);
   renderArchive(habits, current.date);
+  // Every habit gets a color once and keeps it.
+  const colors = ["#3cb054", "#f5820f", "#2383e2", "#b44ee0", "#e8b90a", "#13a3b5", "#e5548a", "#8a7a3d"];
+  for (const habit of habits.filter((h) => !h.color)) {
+    habit.color = colors[habits.filter((h) => h.color).length % colors.length];
+    await save("habits", habit);
+  }
+  // Same order as Home: by category, with uncategorized last.
+  const rank = (h) => (categories.findIndex((c) => c.id === h.categoryId) + 1) || categories.length + 1;
+  renderStats(habits.filter((h) => h.status === "active").sort((a, b) => rank(a) - rank(b)),
+    days, new Map(habits.map((h) => [h.id, habitStreak(h, days)])), current.date);
   const change = (edit) => inTurn(async () => {
     edit();
     if (isPast) day.result = resultOf(day);
@@ -146,7 +158,7 @@ export async function start({ database, now } = {}) {
   setupSettings((value) => save("settings", changedStart(setting, value)));
   window.addEventListener("hashchange", showScreen);
   showScreen();
-  for (const name of ["settings", "queue", "archive"]) {
+  for (const name of ["settings", "queue", "archive", "stats"]) {
     $("#open-" + name).addEventListener("click", () => {
       cameFromHome = true;
       location.hash = name;
