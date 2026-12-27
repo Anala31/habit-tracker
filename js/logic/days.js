@@ -1,0 +1,52 @@
+// One record per day: which habits were due and how often each was done.
+import { getAll, save } from "../data/db.js";
+import { today, addDays } from "./dates.js";
+
+const target = (item) => (item.period === "day" ? item.times : 1);
+export const isDone = (item) => item.count >= target(item);
+export const toggle = (item) => { item.count = isDone(item) ? 0 : target(item); };
+
+export function progressOf(day) {
+  const items = Object.values(day.items);
+  if (!items.length) return 0;
+  return items.reduce((sum, i) => sum + Math.min(i.count / target(i), 1), 0) / items.length;
+}
+
+export function resultOf(day) {
+  const items = Object.values(day.items);
+  if (!items.length) return "neutral";
+  return items.every(isDone) ? "perfect" : "missed";
+}
+
+function addMissing(day, habits) {
+  for (const h of habits) {
+    day.items[h.id] ??= { count: 0, times: h.minimum.times, period: h.minimum.period };
+  }
+  return day;
+}
+
+const emptyDay = (date) => ({ date, slowDay: false, items: {}, result: null });
+
+// Brings the records up to today and returns them, oldest first.
+// If the clock moved backwards, the newest record stays "today".
+export async function syncDays(habits) {
+  const active = habits.filter((h) => h.status === "active");
+  const days = await getAll("days"); // already sorted by date
+  const now = today();
+  if (!days.length) days.push(emptyDay(now));
+
+  while (days.at(-1).date < now) {
+    const last = days.at(-1);
+    last.result = resultOf(last);
+    await save("days", last);
+    days.push(addMissing(emptyDay(addDays(last.date, 1)), active));
+  }
+
+  // Today is still a draft, so it follows your current habits.
+  const current = days.at(-1);
+  for (const id in current.items) {
+    if (!active.some((h) => h.id === id)) delete current.items[id];
+  }
+  await save("days", addMissing(current, active));
+  return days;
+}

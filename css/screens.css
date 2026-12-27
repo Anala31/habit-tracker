@@ -14,3 +14,5 @@ summary { cursor: pointer; padding: 6px 0; }
 .streak svg { width: 16px; height: 16px; }
 .completed { color: var(--muted); border: 0; }
 .bottom { position: fixed; inset: auto 0 0; max-width: 480px; margin: auto; display: flex; justify-content: space-between; padding: 8px 20px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); }
+#past-header { text-align: center; }
+#back-to-today { border: 2px solid var(--text); border-radius: 22px; padding: 10px 32px; font-size: 1.3rem; margin-bottom: 6px; }

@@ -12,7 +12,7 @@ export function openDatabase(name = "habit-tracker") {
       fresh.createObjectStore("days", { keyPath: "date" });
       fresh.createObjectStore("settings", { keyPath: "key" });
     };
-    request.onsuccess = () => { db = request.result; resolve(); };
+    request.onsuccess = () => { db = request.result; db.onversionchange = () => db.close(); resolve(); };
     request.onerror = () => reject(request.error);
   });
 }
