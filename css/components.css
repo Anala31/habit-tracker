@@ -61,6 +61,6 @@ body.dragging .list { min-height: 44px; }
 .check.count span { width: 30px; height: 30px; }
 
 /* Habit options window */
-#options-dialog > button { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
-#options-dialog > button svg { width: 22px; height: 22px; flex: none; }
+#options-dialog > button { display: flex; align-items: center; gap: 10px; padding: 0 4px; justify-content: flex-start; text-align: left; }
+#options-dialog > button svg { width: 16px; height: 16px; flex: none; }
 #options-dialog > [data-close] { color: var(--muted); }

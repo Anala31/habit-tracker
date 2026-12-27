@@ -18,8 +18,8 @@ summary { cursor: pointer; padding: 6px 0; }
 #back-to-today { border: 2px solid var(--text); border-radius: 22px; padding: 10px 32px; font-size: 1.3rem; margin-bottom: 6px; }
 
 /* Smaller category titles and triangles */
-#habit-list summary { font-size: .9rem; }
+#habit-list summary { font-size: .8rem; }
 #habit-list summary::marker { font-size: .7em; }
 
 /* Progress bar sits just under the counter */
-.day-nav { margin-top: -11px; }
+.day-nav { margin-top: -14px; }
