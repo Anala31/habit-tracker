@@ -2,7 +2,7 @@
 let clock = () => new Date();
 export const setClock = (fn) => { clock = fn; }; // used only by the test page in dev/
 
-export const DAY_START = "05:00"; // becomes a setting in Phase 4
+export const DAY_START = "05:00"; // the default; changeable in Settings
 
 const two = (n) => String(n).padStart(2, "0");
 const toText = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
@@ -18,12 +18,27 @@ export function addDays(text, amount) {
 }
 
 // Before DAY_START it still counts as yesterday.
-export function today() {
+export function today(start = DAY_START) {
   const now = clock();
-  const [h, m] = DAY_START.split(":").map(Number);
+  const [h, m] = start.split(":").map(Number);
   const early = now.getHours() * 60 + now.getMinutes() < h * 60 + m;
   return early ? addDays(toText(now), -1) : toText(now);
 }
 
 export const niceDate = (text) =>
   toDate(text).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+// A new start time waits until the running day has ended.
+export function currentDate(setting) {
+  const old = today(setting.value);
+  if (!setting.next || old <= setting.changedOn) return old;
+  const fresh = today(setting.next);
+  return fresh > setting.changedOn ? fresh : addDays(setting.changedOn, 1);
+}
+export const isPending = (s) => Boolean(s.next) && today(s.value) <= s.changedOn;
+export const changedStart = (s, next) => ({
+  key: "dayStart",
+  value: s.next && !isPending(s) ? s.next : s.value,
+  next,
+  changedOn: currentDate(s),
+});

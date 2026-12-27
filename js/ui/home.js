@@ -4,21 +4,23 @@ import { niceDate } from "../logic/dates.js";
 
 const $ = (selector) => document.querySelector(selector);
 
-function element(tag, className, text) {
+export function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-export function renderHome({ habits, day, isPast, isFirst, onToggle, onSelect }) {
+export function renderHome({ habits, categories, day, isPast, isFirst, onToggle, onSelect, onCollapse }) {
   const due = habits.filter((h) => day.items[h.id]);
+  const done = due.filter((h) => isDone(day.items[h.id]));
+  const pending = due.filter((h) => !done.includes(h));
 
   function row(habit) {
     const line = element("div", "habit");
     const check = element("button", "check");
     check.setAttribute("aria-label", "Complete " + habit.title);
-    check.setAttribute("aria-pressed", String(isDone(day.items[habit.id])));
+    check.setAttribute("aria-pressed", String(done.includes(habit)));
     check.addEventListener("click", () => onToggle(habit.id));
     const name = element("button", "name", habit.title);
     name.disabled = isPast; // no editing on past days
@@ -27,17 +29,35 @@ export function renderHome({ habits, day, isPast, isFirst, onToggle, onSelect })
     return line;
   }
 
-  const content = due.filter((h) => !isDone(day.items[h.id])).map(row);
-  const done = due.filter((h) => isDone(day.items[h.id]));
+  function section(title, list, open) {
+    const details = element("details");
+    details.open = open;
+    details.append(element("summary", "", title), ...list.map(row));
+    return details;
+  }
+
+  const content = [];
+  for (const category of categories) {
+    const list = pending.filter((h) => h.categoryId === category.id);
+    if (!list.length) continue;
+    const details = section(category.name, list, !category.collapsed);
+    details.firstChild.addEventListener("click", () => onCollapse(category, details.open));
+    content.push(details);
+  }
+  const loose = pending.filter((h) => !categories.some((c) => c.id === h.categoryId));
+  if (loose.length) {
+    content.push(content.length ? section("Uncategorized", loose, true) : element("div"));
+    if (content.at(-1).tagName === "DIV") content.at(-1).append(...loose.map(row));
+  }
   if (done.length) {
-    const section = element("details", "completed");
-    section.open = Boolean($(".completed")?.open); // closed unless you opened it
-    section.append(element("summary", "", "Completed"), ...done.map(row));
-    content.push(section);
+    const completed = section("Completed", done, Boolean($(".completed")?.open));
+    completed.className = "completed";
+    content.push(completed);
   }
   if (!due.length) {
     content.push(element("p", "empty",
-      isPast ? "Nothing was scheduled this day." : "No habits yet. Tap + to add one."));
+      isPast ? "Nothing was scheduled this day." :
+      habits.length ? "Nothing scheduled today." : "No habits yet. Tap + to add one."));
   }
   $("#habit-list").replaceChildren(...content);
 

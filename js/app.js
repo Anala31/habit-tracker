@@ -1,14 +1,17 @@
 // Connects the database, the rules and the screen.
 import { openDatabase, getAll, save } from "./data/db.js";
-import { setClock, addDays, today } from "./logic/dates.js";
+import { setClock, addDays, currentDate, changedStart, DAY_START } from "./logic/dates.js";
 import { syncDays, toggle, resultOf } from "./logic/days.js";
 import { renderHome } from "./ui/home.js";
-import { setupForms, openForm, openOptions } from "./ui/habit-form.js";
+import { setupForms, openForm, openOptions, setFormData } from "./ui/habit-form.js";
+import { renderSettings, setupSettings } from "./ui/settings.js";
 
 const $ = (selector) => document.querySelector(selector);
 let viewing = null; // a past date, or null for today
 let shown;          // the date on screen
 let lastClock;      // the clock's date at the last redraw
+let setting;        // the day start setting
+let cameFromHome = false;
 let waiting = Promise.resolve();
 
 // Runs changes one after another so quick taps cannot overwrite each other.
@@ -20,19 +23,45 @@ function inTurn(task) {
   return waiting;
 }
 
+async function loadSetting() {
+  const found = (await getAll("settings")).find((s) => s.key === "dayStart");
+  if (found) return found;
+  // First run of this version: add the starter categories once.
+  for (const [order, name] of ["Morning", "Afternoon", "Night"].entries()) {
+    await save("categories", { id: name.toLowerCase(), name, order, collapsed: false });
+  }
+  const fresh = { key: "dayStart", value: DAY_START };
+  await save("settings", fresh);
+  return fresh;
+}
+
+function showScreen() {
+  const settings = location.hash === "#settings";
+  $("#home").hidden = settings;
+  $("#settings").hidden = !settings;
+}
+
 async function draw() {
+  setting = await loadSetting();
+  const categories = (await getAll("categories")).sort((a, b) => a.order - b.order);
   const habits = await getAll("habits");
   habits.sort((a, b) => a.order - b.order);
-  lastClock = today();
-  const days = await syncDays(habits);
+  lastClock = currentDate(setting);
+  const days = await syncDays(habits, lastClock);
   const current = days.at(-1);
   const day = days.find((d) => d.date === viewing) ?? current;
   const isPast = day !== current;
   if (!isPast) viewing = null;
   shown = day.date;
 
+  setFormData(categories, current.date);
+  renderSettings(setting, categories, habits);
   renderHome({
-    habits, day, isPast,
+    habits, categories, day, isPast,
+    onCollapse: (category, collapsed) => inTurn(async () => {
+      category.collapsed = collapsed;
+      await save("categories", category);
+    }),
     isFirst: day.date === days[0].date,
     onSelect: openOptions,
     onToggle: (id) => inTurn(async () => {
@@ -55,6 +84,17 @@ export async function start({ database, now } = {}) {
   if (now) setClock(now);
   await openDatabase(database);
   setupForms(refresh);
+  setupSettings((value) => save("settings", changedStart(setting, value)));
+  window.addEventListener("hashchange", showScreen);
+  showScreen();
+  $("#open-settings").addEventListener("click", () => {
+    cameFromHome = true;
+    location.hash = "settings";
+  });
+  $("#go-home").addEventListener("click", () => {
+    if (cameFromHome) history.back();
+    else location.replace("#");
+  });
   $(".fab").addEventListener("click", () => openForm());
   $("#prev").addEventListener("click", () => go(addDays(shown, -1)));
   $("#next").addEventListener("click", () => go(addDays(shown, 1)));
@@ -62,7 +102,7 @@ export async function start({ database, now } = {}) {
   await refresh();
 
   // Notice a new day while the app stays open.
-  const check = () => { if (today() !== lastClock) refresh(); };
+  const check = () => { if (currentDate(setting) !== lastClock) refresh(); };
   document.addEventListener("visibilitychange", check);
   setInterval(check, 60000);
   navigator.storage?.persist?.();

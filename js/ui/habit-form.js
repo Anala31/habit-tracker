@@ -1,16 +1,54 @@
 // The add, edit and delete windows.
 import { save, remove } from "../data/db.js";
-import { today } from "../logic/dates.js";
 
 const $ = (selector) => document.querySelector(selector);
 let selected = null; // the habit being changed, or null when adding
 let afterChange;
+let categories = [];
+let date; // today's logical date
+let onConfirm;
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export function setFormData(list, today) {
+  categories = list;
+  date = today;
+}
+
+export function confirmDelete(text, action) {
+  onConfirm = action;
+  $("#confirm-text").textContent = text;
+  $("#confirm-dialog").showModal();
+}
+
+const showDays = () => {
+  $("#weekdays").hidden = $("#repeat").value !== "weekly";
+  $("#monthdays").hidden = $("#repeat").value !== "monthly";
+  $("#form-error").textContent = "";
+};
+const checked = (id) => [...document.querySelectorAll(`#${id} input:checked`)].map((i) => Number(i.value));
+function addBox(id, value, text) {
+  const label = document.createElement("label");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.value = value;
+  label.append(box, text);
+  $("#" + id).append(label);
+}
 
 export function openForm(habit = null) {
   selected = habit;
   $("#form-heading").textContent = habit ? "Edit habit" : "New habit";
   $("#habit-form").reset();
   $("#title-input").value = habit ? habit.title : "";
+  $("#category").replaceChildren(new Option("None", ""), ...categories.map((c) => new Option(c.name, c.id)));
+  $("#category").value = categories.some((c) => c.id === habit?.categoryId) ? habit.categoryId : "";
+  $("#repeat").value = habit?.repeat.type ?? "daily";
+  for (const [id, key] of [["weekdays", "weekdays"], ["monthdays", "monthDays"]]) {
+    document.querySelectorAll(`#${id} input`).forEach((box) => {
+      box.checked = Boolean(habit?.repeat[key].includes(Number(box.value)));
+    });
+  }
+  showDays();
   $("#form-dialog").showModal();
 }
 
@@ -26,11 +64,11 @@ function newHabit(order) {
     slowTitle: "", categoryId: null,
     repeat: { type: "daily", weekdays: [], monthDays: [] },
     minimum: { times: 1, period: "day" },
-    status: "active", activeSince: today(), order,
+    status: "active", activeSince: date, order,
   };
 }
 
-async function attempt(change) {
+export async function attempt(change) {
   try {
     await change();
     await afterChange();
@@ -42,6 +80,9 @@ async function attempt(change) {
 
 export function setupForms(onChange) {
   afterChange = onChange;
+  WEEKDAYS.forEach((name, i) => addBox("weekdays", (i + 1) % 7, name));
+  for (let d = 1; d <= 31; d++) addBox("monthdays", d, String(d));
+  $("#repeat").addEventListener("change", showDays);
 
   document.querySelectorAll("[data-close]").forEach((button) =>
     button.addEventListener("click", () => button.closest("dialog").close()));
@@ -50,7 +91,14 @@ export function setupForms(onChange) {
     event.preventDefault();
     const title = $("#title-input").value.trim();
     if (!title || !$("#form-dialog").open) return;
-    const habit = { ...(selected ?? newHabit(Date.now())), title };
+    const repeat = { type: $("#repeat").value, weekdays: checked("weekdays"), monthDays: checked("monthdays") };
+    if ((repeat.type === "weekly" && !repeat.weekdays.length) ||
+        (repeat.type === "monthly" && !repeat.monthDays.length)) {
+      $("#form-error").textContent = "Choose at least one day.";
+      return;
+    }
+    const habit = { ...(selected ?? newHabit(Date.now())), title, repeat,
+      categoryId: $("#category").value || null };
     $("#form-dialog").close(); // closing first prevents saving twice
     await attempt(() => save("habits", habit));
   });
@@ -62,12 +110,12 @@ export function setupForms(onChange) {
 
   $("#delete").addEventListener("click", () => {
     $("#options-dialog").close();
-    $("#confirm-text").textContent = `Delete "${selected.title}" permanently?`;
-    $("#confirm-dialog").showModal();
+    const { id, title } = selected;
+    confirmDelete(`Delete "${title}" permanently?`, () => remove("habits", id));
   });
 
   $("#confirm-delete").addEventListener("click", async () => {
     $("#confirm-dialog").close();
-    await attempt(() => remove("habits", selected.id));
+    await attempt(onConfirm);
   });
 }
