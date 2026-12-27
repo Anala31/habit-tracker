@@ -3,7 +3,7 @@ Each time you change something:
 
 1. **Export a backup** if you're already using real data.
 2. In `service-worker.js`, raise the number, for example from `habit-tracker-11` to `habit-tracker-12`. Without this, your phone keeps using its saved copy.
-3. In `index.html`, change "Version 11" to "Version 12".
+3. In `index.html`, change "Version 11" to "Version 12". Change lines `13`, `14` and `15` ("v=12")
 4. Open the app **with Internet on** and leave it open for a few seconds.
 5. Close it fully and open it again. Settings should show the new version.
 
