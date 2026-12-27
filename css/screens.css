@@ -28,12 +28,12 @@ summary { cursor: pointer; padding: 6px 0; }
 .card { border: 2px solid var(--text); border-radius: 16px; padding: 4px 10px 8px; margin-bottom: 14px; }
 .card-head { display: flex; justify-content: space-between; align-items: center; }
 .card-head .name { min-height: 44px; text-align: left; overflow-wrap: anywhere; }
-.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); grid-auto-columns: 12px; gap: 2px; overflow-x: auto; padding-bottom: 4px; }
+.heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); grid-auto-columns: 12px; gap: 2px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } /* scrolls, without a visible bar */
+.heat::-webkit-scrollbar { display: none; }
 .heat i, .legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; }
 .done { background: var(--habit); }
 .partial { background: color-mix(in srgb, var(--habit) 55%, white); }
-.missed { background: color-mix(in srgb, var(--habit) 16%, white); }
-.heat .done, .heat .partial, .heat .missed, .heat .open { border-color: var(--habit); }
+.heat .done, .heat .partial, .heat .open { border-color: var(--habit); }
 .off { background: #d9d5d3; }
 .legend { --habit: #3cb054; font-size: .8rem; color: var(--muted); text-align: center; }
 .legend i { vertical-align: middle; margin-left: 8px; }
