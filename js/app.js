@@ -44,6 +44,16 @@ function showScreen() {
   for (const id of ["home", "settings", "queue"]) $("#" + id).hidden = id !== screen;
 }
 
+let unlocked = []; // habits named in the open congratulations window
+
+function announce(habits) {
+  const fresh = habits.filter((h) => h.announce && h.status === "active");
+  if (!fresh.length || document.querySelector("dialog[open]")) return;
+  unlocked = fresh;
+  $("#unlock-names").textContent = fresh.map((h) => h.title).join(", ");
+  $("#unlock-dialog").showModal();
+}
+
 async function draw() {
   setting = await loadSetting();
   const categories = (await getAll("categories")).sort((a, b) => a.order - b.order);
@@ -68,7 +78,8 @@ async function draw() {
   const count = head
     ? Math.min(run.current + (resultOf(current) === "perfect" ? 1 : 0), head.queueRequired)
     : perfectStreak(days);
-  setFormData(categories, current.date, { headId: head?.id, best: run?.best ?? 0, hasActive });
+  setFormData(categories, current.date, { headId: head?.id, best: run?.best ?? 0,
+    activeCount: habits.filter((h) => h.status === "active").length });
   renderQueue(queued, count, hasActive);
   const change = (edit) => inTurn(async () => {
     edit();
@@ -100,6 +111,7 @@ async function draw() {
     goal: head ? "/" + head.queueRequired : "",
     streaks: new Map(habits.map((h) => [h.id, habitStreak(h, days)])),
   });
+  announce(habits);
 }
 
 const refresh = () => inTurn(draw);
@@ -113,6 +125,14 @@ export async function start({ database, now } = {}) {
   if (now) setClock(now);
   await openDatabase(database);
   setupForms(refresh);
+  // Once closed, the message is not shown again.
+  $("#unlock-dialog").addEventListener("close", () => inTurn(async () => {
+    for (const habit of unlocked) {
+      delete habit.announce;
+      await save("habits", habit);
+    }
+    await draw();
+  }));
   setupSettings((value) => save("settings", changedStart(setting, value)));
   window.addEventListener("hashchange", showScreen);
   showScreen();

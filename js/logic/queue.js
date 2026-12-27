@@ -29,7 +29,7 @@ export async function advanceQueue(habits, state, finished, date) {
   };
   const head = await follow();
   if (!head || queueProgress(finished, state.countingFrom).best < head.queueRequired) return;
-  Object.assign(head, { status: "active", activeSince: date, order: Date.now() });
+  Object.assign(head, { status: "active", activeSince: date, order: Date.now(), announce: true });
   await save("habits", head);
   await follow();
 }

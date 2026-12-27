@@ -50,7 +50,10 @@ export async function syncDays(habits, now, advance) {
   await advance(days.slice(0, -1), current.date); // after a past-day correction
   const active = activeHabits();
   for (const id in current.items) {
-    if (!active.some((h) => h.id === id && isScheduled(h, current.date))) delete current.items[id];
+    // A habit sent back to the queue keeps today's check if it was already done.
+    const keep = active.some((h) => h.id === id && isScheduled(h, current.date)) ||
+      (habits.some((h) => h.id === id && h.status === "queued") && isDone(current.items[id]));
+    if (!keep) delete current.items[id];
   }
   await save("days", addMissing(current, active));
   return days;

@@ -41,9 +41,9 @@ function addBox(id, value, text) {
   $("#" + id).append(label);
 }
 
-export function openForm(habit = null) {
+export function openForm(habit = null, toQueue = false) {
   selected = habit;
-  $("#form-heading").textContent = habit ? "Edit habit" : "New habit";
+  $("#form-heading").textContent = toQueue ? "Send to queue" : habit ? "Edit habit" : "New habit";
   $("#habit-form").reset();
   $("#title-input").value = habit ? habit.title : "";
   $("#category").replaceChildren(new Option("None", ""), ...categories.map((c) => new Option(c.name, c.id)));
@@ -56,8 +56,8 @@ export function openForm(habit = null) {
   }
   $("#times").value = habit?.minimum.times ?? 1;
   $("#period").value = habit?.minimum.period ?? "day";
-  $("#queue-fields").hidden = Boolean(habit) && habit.status !== "queued";
-  $("#queued").checked = habit?.status === "queued";
+  $("#queue-fields").hidden = Boolean(habit) && habit.status !== "queued" && !toQueue;
+  $("#queued").checked = toQueue || habit?.status === "queued";
   $("#required").value = habit?.queueRequired ?? 7;
   showDays();
   $("#form-dialog").showModal();
@@ -66,6 +66,7 @@ export function openForm(habit = null) {
 export function openOptions(habit) {
   selected = habit;
   $("#options-heading").textContent = habit.title;
+  $("#to-queue").hidden = habit.status !== "active";
   $("#options-dialog").showModal();
 }
 
@@ -118,20 +119,29 @@ export function setupForms(onChange) {
       categoryId: $("#category").value || null };
     const queued = !$("#queue-fields").hidden && $("#queued").checked;
     const required = Number($("#required").value);
-    if (queued && !queue.hasActive) {
-      $("#form-error").textContent = "Add an active habit first, or the queue can never advance.";
+    if (queued && queue.activeCount - (selected?.status === "active" ? 1 : 0) < 1) {
+      $("#form-error").textContent = "Keep at least one other habit active, or the queue can never advance.";
       return;
     }
     if (queued && selected && selected.id === queue.headId && required <= queue.best) {
       $("#form-error").textContent = `Use at least ${queue.best + 1}: you already reached ${queue.best}.`;
       return;
     }
-    if (queued) Object.assign(habit, { status: "queued", queueRequired: required });
+    if (queued) {
+      if (selected?.status === "active") habit.order = Date.now(); // end of the queue
+      delete habit.announce;
+      Object.assign(habit, { status: "queued", queueRequired: required });
+    }
     else if (selected?.status === "queued") {
       Object.assign(habit, { status: "active", activeSince: date, order: Date.now() });
     }
     $("#form-dialog").close(); // closing first prevents saving twice
     await attempt(() => save("habits", habit));
+  });
+
+  $("#to-queue").addEventListener("click", () => {
+    $("#options-dialog").close();
+    openForm(selected, true);
   });
 
   $("#edit").addEventListener("click", () => {
