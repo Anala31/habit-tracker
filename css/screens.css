@@ -1,0 +1,16 @@
+.home { max-width: 480px; margin: auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(160px + env(safe-area-inset-bottom)); }
+.top { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: start; }
+.counter { text-align: center; }
+.counter small { color: var(--muted); }
+.counter > div { border: 2px solid var(--text); border-radius: 22px; padding: 6px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.counter strong { font-size: 3rem; line-height: 1.2; }
+.counter span { color: var(--muted); font-size: 1.4rem; align-self: flex-end; }
+.day-nav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; margin-bottom: 8px; }
+details { border-bottom: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; padding: 6px 0; }
+.habit { display: flex; align-items: center; padding-left: 8px; }
+.habit .name { text-align: left; padding: 10px 6px; }
+.streak { display: flex; align-items: center; color: var(--flame); font-size: .85rem; }
+.streak svg { width: 16px; height: 16px; }
+.completed { color: var(--muted); border: 0; }
+.bottom { position: fixed; inset: auto 0 0; max-width: 480px; margin: auto; display: flex; justify-content: space-between; padding: 8px 20px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); }
