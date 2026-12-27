@@ -55,3 +55,12 @@ dialog input[hidden] { display: none; }
 .no-habits { display: none; }
 body.dragging .no-habits { display: block; }
 body.dragging .list { min-height: 44px; }
+
+/* Smaller checkmarks */
+.check::before { width: 19px; height: 19px; }
+.check.count span { width: 30px; height: 30px; }
+
+/* Habit options window */
+#options-dialog > button { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
+#options-dialog > button svg { width: 22px; height: 22px; flex: none; }
+#options-dialog > [data-close] { color: var(--muted); }
