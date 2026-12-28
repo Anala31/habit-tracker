@@ -14,7 +14,7 @@ export function element(tag, className, text) {
 
 export function flameBadge(habit, streak) {
   const flame = element("span", "streak");
-  flame.innerHTML = '<svg class="flame" viewBox="0 0 24 24"><path d="M13 2c1 5 7 7 7 13a8 7 0 0 1-16 0c0-3 1-5 3-6 0 2 1 3 2 3 0-4 1-7 4-10z"/></svg>';
+  flame.innerHTML = '<svg class="flame" viewBox="0 -960 960 960"><path d="M160-400q0-105 50-187t110-138q60-56 110-85.5l50-29.5v132q0 37 25 58.5t56 21.5q17 0 32.5-7t28.5-23l18-22q72 42 116 116.5T800-400q0 88-43 160.5T644-125q17-24 26.5-52.5T680-238q0-40-15-75.5T622-377L480-516 339-377q-29 29-44 64t-15 75q0 32 9.5 60.5T316-125q-70-42-113-114.5T160-400Z"/></svg>';
   flame.append(streak + ({ week: "w", month: "m" }[habit.minimum.period] ?? ""));
   return flame;
 }
