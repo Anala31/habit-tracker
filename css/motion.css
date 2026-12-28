@@ -52,14 +52,6 @@
   .just-undone .check.count span, .just-counted .check.count span { animation: pop .22s ease-out; }
   .row-in { animation: row-in .22s ease-out; }
 
-  .ghost-row {
-    position: fixed;
-    z-index: 5;
-    pointer-events: none;
-    background: var(--surface-low);
-    border-radius: 12px;
-  }
-
   .flame.big.pulse { animation: flame-pulse .45s ease-in-out; }
 }
 

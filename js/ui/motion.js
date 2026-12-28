@@ -13,26 +13,42 @@ function play(node, name) {
 // Remember where a tapped habit was, before the app redraws the list.
 let tapped = null;
 document.addEventListener("click", (event) => {
-  const row = event.target.closest?.("#habit-list .check")?.parentElement;
-  if (row) tapped = { id: row.dataset.id, rect: row.getBoundingClientRect(), copy: row.cloneNode(true) };
+  const row = event.target.closest?.("#habit-list .list .check")?.parentElement;
+  if (!row) return;
+  let next = row.nextElementSibling;
+  while (next && !next.dataset.id) next = next.nextElementSibling;
+  tapped = { id: row.dataset.id, category: row.parentElement.dataset.category,
+    nextId: next?.dataset.id, copy: row.cloneNode(true) };
 }, true);
 
-// The row moved into a closed section: show a short-lived copy where it was.
-function ghost({ rect, copy }) {
-  if (reduced.matches) return;
+// The habit moved into the closed "Completed" section: a copy keeps its old place
+// while the check is seen, then closes, so it never covers the other habits.
+function ghost({ category, nextId, copy }) {
+  const box = [...list.querySelectorAll(".list")].find((b) => b.dataset.category === category);
+  if (reduced.matches || !box) return;
   delete copy.dataset.id;
-  copy.classList.add("ghost-row", "just-done");
+  copy.inert = true; // cannot be tapped
+  copy.classList.add("just-done");
   const check = copy.querySelector(".check");
   check.setAttribute("aria-pressed", "true");
   const count = check.querySelector("span");
   if (count) count.textContent = count.textContent.replace(/^\d+\/(\d+)$/, "$1/$1");
-  Object.assign(copy.style, {
-    left: rect.left + "px", top: rect.top + "px",
-    width: rect.width + "px", height: rect.height + "px",
+  box.insertBefore(copy, [...box.children].find((row) => row.dataset.id === nextId) ?? null);
+
+  const card = box.closest(".no-habits"); // it was the only one: close the whole category
+  card?.classList.remove("no-habits");
+  const target = card ?? copy;
+  target.style.overflow = "hidden";
+  const closing = target.animate([
+    { height: target.offsetHeight + "px", minHeight: 0, opacity: 1 },
+    { height: 0, minHeight: 0, paddingBlock: 0, marginBlock: 0, borderBlockWidth: 0, opacity: 0 },
+  ], { delay: 320, duration: 220, easing: "ease-in-out", fill: "forwards" });
+  closing.finished.then(() => {
+    copy.remove();
+    card?.classList.add("no-habits");
+    closing.cancel();
+    target.style.overflow = "";
   });
-  document.body.append(copy);
-  copy.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0, translate: "0 -4px" }],
-    { duration: 450, easing: "ease-out" }).finished.finally(() => copy.remove());
 }
 
 let before = new Map();
