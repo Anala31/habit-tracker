@@ -1,0 +1,81 @@
+/* Micro-animations. Everything is off when the system asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --fast: 120ms;
+    --enter: 220ms cubic-bezier(.2, 0, 0, 1);
+    --exit: 150ms cubic-bezier(.3, 0, 1, 1);
+  }
+
+  /* Press feedback */
+  button, summary, .icon-btn {
+    transition: scale var(--enter), background-color .15s ease, color .15s ease;
+  }
+  button:active:not(:disabled), summary:active { scale: .94; transition-duration: 60ms; }
+  .category:active:not(:disabled), summary:active,
+  #options-dialog > button:active, .habit .name:active:not(:disabled) { scale: .98; }
+
+  /* Pop-up windows: the plain rule is the exit, [open] is the entrance */
+  dialog, dialog::backdrop {
+    opacity: 0;
+    transition: opacity var(--exit), translate var(--exit), scale var(--exit),
+      overlay var(--exit) allow-discrete, display var(--exit) allow-discrete;
+  }
+  dialog { translate: 0 8px; scale: .97; }
+  dialog:not([open]) { pointer-events: none; }
+  dialog[open], dialog[open]::backdrop {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+    transition-timing-function: cubic-bezier(.2, 0, 0, 1);
+    transition-duration: 220ms;
+  }
+  @starting-style {
+    dialog[open], dialog[open]::backdrop { opacity: 0; }
+    dialog[open] { translate: 0 8px; scale: .97; }
+  }
+
+  /* Categories opening and closing */
+  details::details-content {
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity var(--exit), translate var(--exit), content-visibility var(--exit) allow-discrete;
+  }
+  details[open]::details-content { opacity: 1; translate: none; }
+
+  /* Progress bar: only after the first draw, so it never fills from zero on load */
+  .motion-ready progress::-webkit-progress-value { transition: width .35s cubic-bezier(.2, 0, 0, 1); }
+
+  /* Check and uncheck */
+  .just-done .check:not(.count)::before { animation: check-in .3s cubic-bezier(.2, 0, 0, 1); }
+  .just-undone .check:not(.count)::before { animation: check-out .22s ease-out; }
+  .just-done .check.count span { animation: count-in .3s cubic-bezier(.2, 0, 0, 1); }
+  .just-undone .check.count span, .just-counted .check.count span { animation: pop .22s ease-out; }
+  .row-in { animation: row-in .22s ease-out; }
+
+  .ghost-row {
+    position: fixed;
+    z-index: 5;
+    pointer-events: none;
+    background: var(--surface-low);
+    border-radius: 12px;
+  }
+
+  .flame.big.pulse { animation: flame-pulse .45s ease-in-out; }
+}
+
+@keyframes check-in {
+  from { background: transparent; border-color: var(--outline); color: transparent; scale: .7; }
+  60% { scale: 1.12; }
+}
+@keyframes check-out {
+  from { background: var(--success-bg); border-color: var(--success); scale: 1.12; }
+}
+@keyframes count-in {
+  from { background: transparent; border-color: var(--outline); color: var(--text); scale: .8; }
+  60% { scale: 1.1; }
+}
+@keyframes pop { 50% { scale: 1.1; } }
+@keyframes row-in { from { opacity: 0; translate: 0 -4px; } }
+@keyframes flame-pulse {
+  50% { scale: 1.2; filter: drop-shadow(0 0 6px var(--accent)); }
+}

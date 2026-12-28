@@ -1,12 +1,13 @@
 // Keeps a copy of the app's files so it opens without Internet.
 // Your habits are NOT here: they stay in the database (IndexedDB).
-const CACHE = "habit-tracker-13"; // raise this number whenever you upload changed files
+const CACHE = "habit-tracker-14"; // raise this number whenever you upload changed files
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "css/base.css",
   "css/components.css",
+  "css/motion.css",
   "css/screens.css",
   "js/app.js",
   "js/main.js",
@@ -24,6 +25,7 @@ const FILES = [
   "js/ui/drag.js",
   "js/ui/habit-form.js",
   "js/ui/home.js",
+  "js/ui/motion.js",
   "js/ui/queue-screen.js",
   "js/ui/settings.js",
   "js/ui/stats.js",
