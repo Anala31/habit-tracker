@@ -77,7 +77,7 @@ export function renderHome({ habits, categories, day, isPast, isFirst, onToggle,
         { group: "habits", onStart: openAll });
     }
     if (!category && !categories.length) return box;
-    const details = section(category?.name ?? "Uncategorized", [], !category?.collapsed);
+    const details = section(category?.name ?? "Other", [], !category?.collapsed);
     details.append(box);
     if (!list.length) details.classList.add("no-habits");
     if (category) details.firstChild.addEventListener("click", () => onCollapse(category, details.open));

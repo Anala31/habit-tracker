@@ -86,13 +86,12 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
   height: 54px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--on-accent);
-  font-size: 1.75rem;
-  font-weight: 500;
+  color: var(--soft);
   display: grid;
   place-items: center;
   box-shadow: 0 6px 20px rgb(0 0 0 / .45);
 }
+.fab svg { width: 32px; height: 32px; stroke-width: 2.25; }
 
 dialog {
   margin: auto;
@@ -168,6 +167,7 @@ dialog button {
   text-align: left;
 }
 button.category.danger { background: var(--danger-bg); border-color: transparent; }
+#add-category, #export, #import, #erase { gap: 12px; }
 
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 14px; }
 .days[hidden] { display: none; }
