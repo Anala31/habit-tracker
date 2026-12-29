@@ -1,6 +1,6 @@
 // Keeps a copy of the app's files so it opens without Internet.
 // Habits are NOT here: they stay in the database (IndexedDB).
-const CACHE = "habit-tracker-1.0.1"; // raise this number whenever you upload changed files
+const CACHE = "habit-tracker-1.1.0"; // raise this number whenever you upload changed files
 const FILES = [
   "./",
   "index.html",
@@ -28,10 +28,18 @@ const FILES = [
   "js/ui/motion.js",
   "js/ui/queue-screen.js",
   "js/ui/settings.js",
+  "js/ui/sounds.js",
   "js/ui/stats.js",
   "js/vendor/Sortable.min.js",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
+  "assets/icons/icon-192.png",
+  "assets/icons/icon-512.png",
+  "assets/sounds/back-home.mp3",
+  "assets/sounds/check-habit.mp3",
+  "assets/sounds/collapse-expand-emergent-window.mp3",
+  "assets/sounds/confirm-delete.mp3",
+  "assets/sounds/open-screen.mp3",
+  "assets/sounds/perfect-day.mp3",
+  "assets/sounds/uncheck-habit.mp3",
 ];
 const OPTIONAL = ["fonts/Nunito-VariableFont_wght.ttf"];
 const fresh = (file) => new Request(file, { cache: "reload" }); // skip old browser copies

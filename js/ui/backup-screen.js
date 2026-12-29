@@ -3,6 +3,7 @@ import { getAll, replaceAll, STORES } from "../data/db.js";
 import { problemWith, withGap } from "../logic/backup-rules.js";
 import { currentDate, niceDate } from "../logic/dates.js";
 import { askConfirm } from "./habit-form.js";
+import { forgetCounter } from "./sounds.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -34,6 +35,7 @@ async function importBackup(file) {
   askConfirm(`Replace ALL current data with this backup (${data.habits.length} habits, ${data.days.length} days)?`,
     async () => {
       await replaceAll(withGap(data, today));
+      forgetCounter();
       alert("Backup restored.");
     }, "Replace");
 }
@@ -50,8 +52,8 @@ export function setupBackup() {
     "Erase every habit and all history? This cannot be undone.",
     async () => {
       await replaceAll({});
-      location.replace("#");
-      location.reload();
+      // Reload after the sound; replaceState goes home without a navigation sound.
+      return () => { history.replaceState(null, "", "#"); location.reload(); };
     }, "Erase"));
 }
 
@@ -79,4 +81,5 @@ async function rewind(today) {
     if (s.changedOn) s.changedOn = cap(s.changedOn);
   }
   await replaceAll(data);
+  forgetCounter();
 }

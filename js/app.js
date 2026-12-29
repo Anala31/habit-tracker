@@ -1,7 +1,7 @@
 // Connects the database, the rules and the screen.
 import { openDatabase, getAll, save } from "./data/db.js";
 import { setClock, addDays, currentDate, changedStart, DAY_START } from "./logic/dates.js";
-import { syncDays, toggle, resultOf } from "./logic/days.js";
+import { syncDays, toggle, resultOf, isDone } from "./logic/days.js";
 import { perfectStreak, habitStreak } from "./logic/streaks.js";
 import { advanceQueue, queueOf, queueProgress } from "./logic/queue.js";
 import { renderQueue } from "./ui/queue-screen.js";
@@ -12,6 +12,8 @@ import { setupBackup, renderDateWarning } from "./ui/backup-screen.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
+import { playBackHome, playCheckHabit, playUncheckHabit, playOpenScreen, playCollapseExpand,
+  counterShown } from "./ui/sounds.js";
 
 const $ = (selector) => document.querySelector(selector);
 let viewing = null; // a past date, or null for today
@@ -19,6 +21,7 @@ let shown;          // the date on screen
 let lastClock;      // the clock's date at the last redraw
 let setting;        // the day start setting
 let cameFromHome = false;
+let screenShown;
 let waiting = Promise.resolve();
 
 // Runs changes one after another so quick taps cannot overwrite each other.
@@ -42,11 +45,14 @@ async function loadSetting() {
   return fresh;
 }
 
-function showScreen() {
+function showScreen(event) {
   const name = location.hash.slice(1);
   const screen = ["settings", "queue", "archive", "stats"].includes(name) ? name : "home";
   for (const id of ["home", "settings", "queue", "archive", "stats"]) $("#" + id).hidden = id !== screen;
   scrollToToday();
+  // Only a real navigation has an event; loading the app does not.
+  if (event && screen !== screenShown) screen === "home" ? playBackHome() : playOpenScreen();
+  screenShown = screen;
 }
 
 let unlocked = []; // habits named in the open congratulations window
@@ -59,7 +65,7 @@ function announce(habits) {
   $("#unlock-dialog").showModal();
 }
 
-async function draw() {
+async function draw(byUser = false) {
   setting = await loadSetting();
   const categories = (await getAll("categories")).sort((a, b) => a.order - b.order);
   const habits = await getAll("habits");
@@ -83,6 +89,7 @@ async function draw() {
   const count = head
     ? Math.min(run.current + (resultOf(current) === "perfect" ? 1 : 0), head.queueRequired)
     : perfectStreak(days);
+  counterShown(head?.id ?? "streak", count, byUser);
   setFormData(categories, current.date, { headId: head?.id, best: run?.best ?? 0,
     activeCount: habits.filter((h) => h.status === "active").length });
   renderQueue(queued, count, hasActive);
@@ -102,7 +109,14 @@ async function draw() {
     edit();
     if (isPast) day.result = resultOf(day);
     await save("days", day);
-    await draw();
+    await draw(true);
+  });
+  // Changes one habit's count, with a sound only if it became done or undone.
+  const mark = (id, edit) => change(() => {
+    const item = day.items[id];
+    const was = isDone(item);
+    edit(item);
+    if (isDone(item) !== was) was ? playUncheckHabit() : playCheckHabit();
   });
   renderSettings(setting, categories, habits);
   renderHome({
@@ -114,7 +128,7 @@ async function draw() {
     isFirst: day.date === days[0].date,
     onSelect: openOptions,
     onToggle: (id) => {
-      const edit = () => change(() => toggle(day.items[id]));
+      const edit = () => mark(id, toggle);
       if (!isPast || !head) return edit();
       // Ask first if correcting this past day would activate the next habit.
       const trial = structuredClone(day);
@@ -123,7 +137,7 @@ async function draw() {
       if (queueProgress(finished, state.countingFrom).best < head.queueRequired) return edit();
       askConfirm(`This will activate "${head.title}". Continue?`, edit, "Continue");
     },
-    onMinus: (id) => change(() => { day.items[id].count = Math.max(0, day.items[id].count - 1); }),
+    onMinus: (id) => mark(id, (item) => { item.count = Math.max(0, item.count - 1); }),
     count,
     onMove: (id, prevId, nextId, categoryId) => inTurn(async () => {
       for (const habit of moveItem(habits, id, prevId, nextId)) {
@@ -142,13 +156,17 @@ const refresh = () => inTurn(draw);
 
 function go(date) {
   viewing = date;
-  refresh();
+  inTurn(async () => {
+    const before = shown;
+    await draw();
+    if (shown !== before) playOpenScreen();
+  });
 }
 
 export async function start({ database, now } = {}) {
   if (now) setClock(now);
   await openDatabase(database);
-  setupForms(refresh);
+  setupForms(() => inTurn(() => draw(true)));
   setupBackup();
   // Once closed, the message is not shown again.
   $("#unlock-dialog").addEventListener("close", () => inTurn(async () => {
@@ -161,6 +179,10 @@ export async function start({ database, now } = {}) {
   setupSettings((value) => save("settings", changedStart(setting, value)));
   window.addEventListener("hashchange", showScreen);
   showScreen();
+  // Only taps reach this, not the categories that open by themselves while dragging.
+  $("#habit-list").addEventListener("click", (event) => {
+    if (event.target.closest("summary")) playCollapseExpand();
+  });
   for (const name of ["settings", "queue", "archive", "stats"]) {
     $("#open-" + name).addEventListener("click", () => {
       cameFromHome = true;

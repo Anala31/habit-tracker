@@ -1,6 +1,7 @@
 // The add, edit and delete windows.
 import { save, remove } from "../data/db.js";
 import { maxTimes } from "../logic/schedule.js";
+import { playCollapseExpand, playConfirmDelete } from "./sounds.js";
 
 const $ = (selector) => document.querySelector(selector);
 let selected = null; // the habit being changed, or null when adding
@@ -19,9 +20,16 @@ export function setFormData(list, today, queueInfo) {
 
 export function askConfirm(text, action, label = "Delete") {
   $("#confirm-delete").textContent = label;
-  onConfirm = action;
+  const deletes = /^(Delete|Erase)/.test(label);
+  // The delete sound plays only after the deletion worked. An action may return a last step.
+  onConfirm = !deletes ? action : async () => {
+    const then = await action();
+    const sound = playConfirmDelete();
+    if (typeof then === "function") { await sound; then(); }
+  };
   $("#confirm-text").textContent = text;
   $("#confirm-dialog").showModal();
+  if (!deletes) playCollapseExpand();
 }
 
 const showDays = () => {
@@ -64,6 +72,7 @@ export function openForm(habit = null, toQueue = false) {
   $("#slow-title").value = habit?.slowTitle ?? "";
   showDays();
   $("#form-dialog").showModal();
+  playCollapseExpand();
 }
 
 export function openOptions(habit) {
@@ -72,6 +81,7 @@ export function openOptions(habit) {
   $("#to-queue").hidden = habit.status !== "active";
   $("#archive-habit").hidden = habit.status !== "active";
   $("#options-dialog").showModal();
+  playCollapseExpand();
 }
 
 function newHabit(order) {

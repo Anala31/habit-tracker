@@ -5,6 +5,7 @@ import { element } from "./home.js";
 import { moveItem } from "../logic/order.js";
 import { makeSortable } from "./drag.js";
 import { attempt, askConfirm } from "./habit-form.js";
+import { playCollapseExpand } from "./sounds.js";
 
 const $ = (selector) => document.querySelector(selector);
 let selected = null;
@@ -16,6 +17,7 @@ function openCategory(category = null) {
   $("#category-name").value = category?.name ?? "";
   $("#category-delete").hidden = !category;
   $("#category-dialog").showModal();
+  playCollapseExpand();
 }
 
 export function renderSettings(setting, categories, habits) {
