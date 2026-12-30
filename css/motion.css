@@ -70,7 +70,7 @@
     box-shadow: 0 0 24px rgb(0 0 0 / .6);
   }
   /* Left and right are slower, with a gentler start, so the movement is easy to follow. */
-  html[data-move$="left"], html[data-move$="right"] { --time: 380ms; --ease: cubic-bezier(.35, 0, .25, 1); }
+  html[data-move$="left"], html[data-move$="right"] { --time: 340ms; --ease: cubic-bezier(.35, 0, .25, 1); }
   html[data-move="cover-right"], html[data-move="uncover-left"] { --off: -100% 0; }
   html[data-move="cover-left"], html[data-move="uncover-right"] { --off: 100% 0; }
   html[data-move="cover-up"], html[data-move="uncover-down"] { --off: 0 100%; }

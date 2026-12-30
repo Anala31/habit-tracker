@@ -178,7 +178,7 @@ export async function start({ database, now } = {}) {
     await draw();
   }));
   setupSettings((value) => save("settings", changedStart(setting, value)));
-  window.addEventListener("hashchange", () => transition(showScreen));
+  window.addEventListener("hashchange", (event) => transition(() => showScreen(event)));
   showScreen();
   // Only taps reach this, not the categories that open by themselves while dragging.
   $("#habit-list").addEventListener("click", (event) => {
