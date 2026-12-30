@@ -53,7 +53,31 @@
   .row-in { animation: row-in .22s ease-out; }
 
   .flame.big.pulse { animation: flame-pulse .45s ease-in-out; }
+
+  /* Page transitions: screens slide over Main, and slide away to uncover it. */
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-move|="cover"]::view-transition-new(root) {
+    animation: cover var(--time, 250ms) var(--ease, cubic-bezier(.2, 0, 0, 1)) both;
+    box-shadow: 0 0 24px rgb(0 0 0 / .6);
+  }
+  html[data-move|="uncover"]::view-transition-old(root) {
+    z-index: 1;
+    animation: uncover var(--time, 250ms) var(--ease, cubic-bezier(.2, 0, 0, 1)) both;
+    box-shadow: 0 0 24px rgb(0 0 0 / .6);
+  }
+  /* Left and right are slower, with a gentler start, so the movement is easy to follow. */
+  html[data-move$="left"], html[data-move$="right"] { --time: 380ms; --ease: cubic-bezier(.35, 0, .25, 1); }
+  html[data-move="cover-right"], html[data-move="uncover-left"] { --off: -100% 0; }
+  html[data-move="cover-left"], html[data-move="uncover-right"] { --off: 100% 0; }
+  html[data-move="cover-up"], html[data-move="uncover-down"] { --off: 0 100%; }
 }
+
+@keyframes cover { from { translate: var(--off); } }
+@keyframes uncover { to { translate: var(--off); } }
 
 @keyframes check-in {
   from { background: transparent; border-color: var(--outline); color: transparent; scale: .7; }

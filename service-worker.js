@@ -1,6 +1,6 @@
 // Keeps a copy of the app's files so it opens without Internet.
 // Habits are NOT here: they stay in the database (IndexedDB).
-const CACHE = "habit-tracker-1.1.0"; // raise this number whenever you upload changed files
+const CACHE = "habit-tracker-1.1.1"; // raise this number whenever you upload changed files
 const FILES = [
   "./",
   "index.html",

@@ -12,6 +12,7 @@ import { setupBackup, renderDateWarning } from "./ui/backup-screen.js";
 import { renderHome } from "./ui/home.js";
 import { setupForms, openForm, openOptions, setFormData, askConfirm } from "./ui/habit-form.js";
 import { renderSettings, setupSettings } from "./ui/settings.js";
+import { transition } from "./ui/motion.js";
 import { playBackHome, playCheckHabit, playUncheckHabit, playOpenScreen, playCollapseExpand,
   counterShown } from "./ui/sounds.js";
 
@@ -177,7 +178,7 @@ export async function start({ database, now } = {}) {
     await draw();
   }));
   setupSettings((value) => save("settings", changedStart(setting, value)));
-  window.addEventListener("hashchange", showScreen);
+  window.addEventListener("hashchange", () => transition(showScreen));
   showScreen();
   // Only taps reach this, not the categories that open by themselves while dragging.
   $("#habit-list").addEventListener("click", (event) => {

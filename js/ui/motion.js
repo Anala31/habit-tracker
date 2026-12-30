@@ -84,3 +84,27 @@ new MutationObserver(() => {
   if (lastStreak !== null && value !== lastStreak) play($("#counter .flame"), "pulse");
   lastStreak = value;
 }).observe(streak, { childList: true });
+
+// Page transitions. Each value is the direction the moving screen travels.
+const OPEN = { archive: "right", queue: "right", stats: "left", settings: "up" };
+const BACK = { archive: "left", queue: "left", stats: "right", settings: "down" };
+const screenName = () => (Object.hasOwn(OPEN, location.hash.slice(1)) ? location.hash.slice(1) : "home");
+let from = screenName();
+let latest;
+
+// "swap" shows the new screen. The browser keeps a picture of the old one while it moves.
+export function transition(swap) {
+  const to = screenName();
+  const move = from === "home" && to !== "home" ? "cover-" + OPEN[to]
+    : to === "home" && from !== "home" ? "uncover-" + BACK[from] : null;
+  from = to;
+  const root = document.documentElement;
+  if (!move || reduced.matches || !document.startViewTransition) {
+    latest?.skipTransition();
+    return swap();
+  }
+  root.dataset.move = move;
+  const current = (latest = document.startViewTransition(swap));
+  current.ready.catch(() => {}); // skipped by a quicker tap
+  current.finished.finally(() => { if (latest === current) delete root.dataset.move; });
+}
